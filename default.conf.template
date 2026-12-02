@@ -6,10 +6,22 @@ server {
         root   /usr/share/nginx/html;
         index  index.html index.htm;
 	    try_files  $uri $uri/ /index.html;
+        # Fork: always revalidate the page, so a new release is picked up at once
+        # (without this, browsers keep an old index.html that points at deleted assets).
+        add_header Cache-Control "no-cache" always;
+    }
+
+    # Fork: hashed build files never change. "private" keeps them out of shared caches
+    # (Cloudflare) in front of the sign-in proxy. Missing files 404 instead of index.html.
+    location /assets/ {
+        root   /usr/share/nginx/html;
+        try_files  $uri =404;
+        add_header Cache-Control "private, max-age=31536000, immutable";
     }
 
     location /config.js {
         default_type application/javascript;
+        add_header Cache-Control "no-store" always;
         return 200 "window.env = {
             OPENAI_API_KEY: \"$OPENAI_API_KEY\",
             OPENAI_API_ENDPOINT: \"$OPENAI_API_ENDPOINT\",

@@ -42,7 +42,7 @@ browser ──► oauth2-proxy (login, allowed emails) ──► chartdb      (t
 | `src/main.tsx` | Resolve the account before rendering |
 | `src/pages/editor-page/top-navbar/top-navbar.tsx` | `<AccountMenu />` |
 | `src/dialogs/open-diagram-dialog/diagram-row-actions-menu/…` | `await deleteDiagram()` before the page change (upstream race: the delete could be aborted) |
-| `default.conf.template`, `entrypoint.sh` | `SERVER_STORAGE` in `/config.js` |
+| `default.conf.template`, `entrypoint.sh` | `SERVER_STORAGE` in `/config.js`; cache headers (page always revalidated, hashed `/assets/` cached, `/config.js` never) |
 | `eslint.config.mjs`, `vitest.config.ts`, `.dockerignore` | Ignore `server/` (own tooling, own image) |
 
 ## Upgrading to a new upstream release
