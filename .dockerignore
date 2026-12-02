@@ -43,3 +43,6 @@ spec/
 
 # Ignore coverage output
 coverage
+
+# Fork: the API is built from server/ separately
+server

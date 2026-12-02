@@ -12,12 +12,15 @@ import type { Area } from '@/lib/domain/area';
 import type { DBCustomType } from '@/lib/domain/db-custom-type';
 import type { DiagramFilter } from '@/lib/domain/diagram-filter/diagram-filter';
 import type { Note } from '@/lib/domain/note';
+// Fork: server storage (see FORK.md)
+import { attachDatabase, localDatabaseName } from '@/lib/server-sync/engine';
+import { useServerSyncGate } from '@/lib/server-sync/use-server-sync';
 
 export const StorageProvider: React.FC<React.PropsWithChildren> = ({
     children,
 }) => {
     const db = useMemo(() => {
-        const dexieDB = new Dexie('ChartDB') as Dexie & {
+        const dexieDB = new Dexie(localDatabaseName()) as Dexie & {
             diagrams: EntityTable<
                 Diagram,
                 'id' // primary key "id" (for the typings only)
@@ -250,6 +253,7 @@ export const StorageProvider: React.FC<React.PropsWithChildren> = ({
                 });
             }
         });
+        attachDatabase(dexieDB);
         return dexieDB;
     }, []);
 
@@ -875,6 +879,14 @@ export const StorageProvider: React.FC<React.PropsWithChildren> = ({
         [db]
     );
 
+    // Fork: wait for the first server pull so the newest copy is loaded.
+    const syncReady = useServerSyncGate({
+        getDiagram,
+        addDiagram,
+        deleteDiagram,
+        listDiagrams,
+    });
+
     return (
         <storageContext.Provider
             value={{
@@ -927,7 +939,13 @@ export const StorageProvider: React.FC<React.PropsWithChildren> = ({
                 deleteDiagramFilter,
             }}
         >
-            {children}
+            {syncReady ? (
+                children
+            ) : (
+                <div className="flex h-screen items-center justify-center text-sm text-muted-foreground">
+                    Loading your diagrams…
+                </div>
+            )}
         </storageContext.Provider>
     );
 };
